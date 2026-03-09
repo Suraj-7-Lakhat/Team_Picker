@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>minimal · player wheel · team table</title>
+    <link
+      href="Picker.css"
+      rel="stylesheet"    />
+  </head>
+  <body>
+    <!-- profile overlay -->
+    <div class="overlay" id="overlay">
+      <div class="profile-card">
+        <button class="overlay-close-btn" id="overlayCloseBtn">×</button>
+        <div class="card-image-section">
+          <img class="card-profile-img" id="overlayImg" src="" alt="" />
+        </div>
+        <div class="card-content">
+          <div class="card-name" id="overlayName">name</div>
+          <div class="card-spec" id="overlaySpec">specialty</div>
+          <div class="card-price" id="overlayPrice">₹1000</div>
+        </div>
+        <button class="card-assign-btn" id="assignBtn">ASSIGN</button>
+      </div>
+    </div>
+
+    <!-- assignment overlay -->
+    <div class="overlay" id="assignOverlay">
+      <div class="assign-modal">
+        <h3>Assign Player to Team</h3>
+        <div class="assign-form">
+          <div class="assign-field">
+            <label>Select Team</label>
+            <div class="team-select-buttons">
+              <button class="team-select-btn" data-team="A" id="selectTeamA">TEAM A</button>
+              <button class="team-select-btn" data-team="B" id="selectTeamB">TEAM B</button>
+              <button class="team-select-btn" data-team="C" id="selectTeamC">TEAM C</button>
+            </div>
+          </div>
+          <div class="assign-field">
+            <label>Sold Price</label>
+            <input type="text" id="soldPriceInput" placeholder="₹1500" style="padding: 10px; border-radius: 10px;  border: 1px solid #dde2e8;"/>
+          </div>
+          <div class="assign-actions">
+            <button class="confirm-assign-btn" id="confirmAssignBtn">CONFIRM</button>
+            <button class="cancel-assign-btn" id="cancelAssignBtn">CANCEL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="grid">
+      <!-- LEFT: wheel only -->
+      <div class="wheel-col">
+        <div class="wheel-wrapper">
+          <canvas id="wheelCanvas" width="700" height="700"></canvas>
+          <button class="spin-btn" id="spinBtn">SPIN</button>
+          <div class="count" id="count">players: 0</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: add player + player list + current pick -->
+      <div class="info-col">
+        <div class="input-area">
+          <h2>➕ add player</h2>
+          <div class="form-row">
+            <div class="field">
+              <label>name</label>
+              <input
+                type="text"
+                id="nameInput"
+                placeholder="Name"
+                maxlength="20"
+              />
+            </div>
+            <div class="field">
+              <label>specialty</label>
+              <input
+                type="text"
+                id="specInput"
+                placeholder="Specialty"
+                maxlength="30"
+              />
+            </div>
+            <div class="field">
+              <label>base price</label>
+              <input
+                type="text"
+                id="priceInput"
+                placeholder="₹1000"
+                maxlength="15"
+              />
+            </div>
+            <div class="upload-field">
+              <label class="upload-label">
+                <span>📁 upload photo</span>
+                <input type="file" id="upload" accept="image/*" />
+              </label>
+              <div class="image-preview" id="imagePreview" style="display: none;">
+                <img id="previewImg" src="" alt="Preview" />
+                <button type="button" class="remove-preview" id="removePreview">×</button>
+              </div>
+            </div>
+            <button class="add-btn" id="addBtn">add</button>
+          </div>
+        </div>
+
+        <div class="list-panel">
+          <h3>📋 registered</h3>
+          <ul class="player-list" id="playerList"></ul>
+        </div>
+
+        <div class="current-card">
+          <h3>current selection</h3>
+          <img
+            class="current-photo"
+            id="currentPhoto"
+            src="data:image/svg+xml,%3Csvg%20xmlns%3D'http://www.w3.org/2000/svg'%20width%3D'200'%20height%3D'200'%20viewBox%3D'0%200%20200%20200'%20fill%3D'%23eef2f6'%2F%3E"
+            alt=""
+          />
+          <div class="current-name" id="currentName">—</div>
+          <div class="current-spec" id="currentSpec">—</div>
+        </div>
+              <!-- BOTTOM: TEAM TABLE -->
+      <div class="team-table-section">
+        <h2>⚡ teams</h2>
+        <div class="team-grid">
+          <!-- team A -->
+          <div class="team-column">
+            <div class="team-header">
+              <input type="text" class="team-name-input" id="teamAName" value="TEAM A" />
+              <div class="team-budget">
+                <label>Budget:</label>
+                <input type="text" class="budget-input" id="teamABudget" placeholder="₹100000" />
+              </div>
+            </div>
+            <div class="budget-display" id="teamABudgetDisplay">
+              <span class="budget-label">Remaining:</span>
+              <span class="budget-value" id="teamARemaining">₹0</span>
+            </div>
+            <ul class="team-members" id="teamAList"></ul>
+            <button class="team-download-btn" id="downloadTeamA">📊 Download Excel</button>
+          </div>
+          <!-- team B -->
+          <div class="team-column">
+            <div class="team-header">
+              <input type="text" class="team-name-input" id="teamBName" value="TEAM B" />
+              <div class="team-budget">
+                <label>Budget:</label>
+                <input type="text" class="budget-input" id="teamBBudget" placeholder="₹100000" />
+              </div>
+            </div>
+            <div class="budget-display" id="teamBBudgetDisplay">
+              <span class="budget-label">Remaining:</span>
+              <span class="budget-value" id="teamBRemaining">₹0</span>
+            </div>
+            <ul class="team-members" id="teamBList"></ul>
+            <button class="team-download-btn" id="downloadTeamB">📊 Download Excel</button>
+          </div>
+          <!-- team C -->
+          <div class="team-column">
+            <div class="team-header">
+              <input type="text" class="team-name-input" id="teamCName" value="TEAM C" />
+              <div class="team-budget">
+                <label>Budget:</label>
+                <input type="text" class="budget-input" id="teamCBudget" placeholder="₹100000" />
+              </div>
+            </div>
+            <div class="budget-display" id="teamCBudgetDisplay">
+              <span class="budget-label">Remaining:</span>
+              <span class="budget-value" id="teamCRemaining">₹0</span>
+            </div>
+            <ul class="team-members" id="teamCList"></ul>
+            <button class="team-download-btn" id="downloadTeamC">📊 Download Excel</button>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1.8rem; flex-wrap: wrap;">
+          <button id="backupBtn" class="backup-btn">💾 Download Backup</button>
+          <label class="restore-btn">
+            📂 Restore Backup
+            <input type="file" id="restoreInput" accept=".json" style="display: none;" />
+          </label>
+          <button id="resetBtn" class="reset-btn">🗑️ Reset All</button>
+        </div>
+      </div>
+      </div>
+    </div>
+    </div>
+
+    <script>
+      (function () {
+        // ---------- state ----------
+        let players = [
+          
+        ];
+
+        // team rosters
+        let teamA = [];
+        let teamB = [];
+        let teamC = [];
+
+        // team budgets
+        let teamABudgetTotal = 0;
+        let teamBBudgetTotal = 0;
+        let teamCBudgetTotal = 0;
+
+        // selected player for assignment
+        let selectedPlayer = null;
+        let selectedTeamLetter = null;
+
+        // wheel
+        let spinAngle = 0;
+        let spinVelocity = 0;
+        let spinFrame = null;
+        let isSpinning = false;
+
+        // DOM elements
+        const canvas = document.getElementById("wheelCanvas");
+        const ctx = canvas.getContext("2d");
+        const spinBtn = document.getElementById("spinBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const addBtn = document.getElementById("addBtn");
+        const backupBtn = document.getElementById("backupBtn");
+        const restoreInput = document.getElementById("restoreInput");
+        const nameInput = document.getElementById("nameInput");
+        const specInput = document.getElementById("specInput");
+        const priceInput = document.getElementById("priceInput");
+        const upload = document.getElementById("upload");
+        const playerList = document.getElementById("playerList");
+        const countSpan = document.getElementById("count");
+        const currentPhoto = document.getElementById("currentPhoto");
+        const currentName = document.getElementById("currentName");
+        const currentSpec = document.getElementById("currentSpec");
+
+        // image preview elements
+        const imagePreview = document.getElementById("imagePreview");
+        const previewImg = document.getElementById("previewImg");
+        const removePreview = document.getElementById("removePreview");
+
+        // assignment elements
+        const assignBtn = document.getElementById("assignBtn");
+        const assignOverlay = document.getElementById("assignOverlay");
+        const selectTeamA = document.getElementById("selectTeamA");
+        const selectTeamB = document.getElementById("selectTeamB");
+        const selectTeamC = document.getElementById("selectTeamC");
+        const soldPriceInput = document.getElementById("soldPriceInput");
+        const confirmAssignBtn = document.getElementById("confirmAssignBtn");
+        const cancelAssignBtn = document.getElementById("cancelAssignBtn");
+
+        // team budget inputs
+        const teamABudgetInput = document.getElementById("teamABudget");
+        const teamBBudgetInput = document.getElementById("teamBBudget");
+        const teamCBudgetInput = document.getElementById("teamCBudget");
+        const teamARemaining = document.getElementById("teamARemaining");
+        const teamBRemaining = document.getElementById("teamBRemaining");
+        const teamCRemaining = document.getElementById("teamCRemaining");
+
+        // team name inputs
+        const teamAName = document.getElementById("teamAName");
+        const teamBName = document.getElementById("teamBName");
+        const teamCName = document.getElementById("teamCName");
+
+        // team lists
+        const teamAList = document.getElementById("teamAList");
+        const teamBList = document.getElementById("teamBList");
+        const teamCList = document.getElementById("teamCList");
+
+        // overlay
+        const overlay = document.getElementById("overlay");
+        const overlayImg = document.getElementById("overlayImg");
+        const overlayName = document.getElementById("overlayName");
+        const overlaySpec = document.getElementById("overlaySpec");
+        const overlayPrice = document.getElementById("overlayPrice");
+
+        // ---------- save data to localStorage ----------
+        function saveData() {
+          const data = {
+            players: players,
+            teamA: teamA,
+            teamB: teamB,
+            teamC: teamC,
+            teamABudgetTotal: teamABudgetTotal,
+            teamBBudgetTotal: teamBBudgetTotal,
+            teamCBudgetTotal: teamCBudgetTotal,
+            teamAName: teamAName.value,
+            teamBName: teamBName.value,
+            teamCName: teamCName.value
+          };
+          localStorage.setItem('pickerWheelData', JSON.stringify(data));
+        }
+
+        // ---------- load data from localStorage ----------
+        function loadData() {
+          const saved = localStorage.getItem('pickerWheelData');
+          if (saved) {
+            try {
+              const data = JSON.parse(saved);
+              players = data.players || [];
+              teamA = data.teamA || [];
+              teamB = data.teamB || [];
+              teamC = data.teamC || [];
+              teamABudgetTotal = data.teamABudgetTotal || 0;
+              teamBBudgetTotal = data.teamBBudgetTotal || 0;
+              teamCBudgetTotal = data.teamCBudgetTotal || 0;
+              
+              // Update team names
+              if (data.teamAName) teamAName.value = data.teamAName;
+              if (data.teamBName) teamBName.value = data.teamBName;
+              if (data.teamCName) teamCName.value = data.teamCName;
+              
+              // Update budget inputs
+              if (teamABudgetTotal > 0) teamABudgetInput.value = `₹${teamABudgetTotal}`;
+              if (teamBBudgetTotal > 0) teamBBudgetInput.value = `₹${teamBBudgetTotal}`;
+              if (teamCBudgetTotal > 0) teamCBudgetInput.value = `₹${teamCBudgetTotal}`;
+            } catch (e) {
+              console.error('Error loading data:', e);
+            }
+          }
+        }
+
+        // ---------- helper: get selected player (under arrow) ----------
+        function getSelected() {
+          if (players.length === 0) return null;
+          const count = players.length;
+          const angleStep = (Math.PI * 2) / count;
+          const norm =
+            ((spinAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+
+          for (let i = 0; i < count; i++) {
+            let start = (i * angleStep + norm) % (2 * Math.PI);
+            let end = (start + angleStep) % (2 * Math.PI);
+            if (start <= end) {
+              if (0 >= start && 0 < end) return players[i];
+            } else {
+              if (0 >= start || 0 < end) return players[i];
+            }
+          }
+          return players[0];
+        }
+
+        // ---------- update right panel "current selection" ----------
+        function updateCurrent() {
+          const p = getSelected();
+          if (!p) {
+            currentName.innerText = "—";
+            currentSpec.innerText = "—";
+            currentPhoto.src =
+              "data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22%23eef2f6%22%2F%3E";
+            return;
+          }
+          currentName.innerText = p.name;
+          currentSpec.innerText = p.specialty;
+          currentPhoto.src = p.photo;
+        }
+
+        // ---------- draw wheel ----------
+        function drawWheel() {
+          const count = players.length;
+          const w = canvas.width,
+            h = canvas.height;
+          const cx = w / 2,
+            cy = h / 2;
+          const radius = Math.min(w, h) * 0.4;
+
+          ctx.clearRect(0, 0, w, h);
+          if (count === 0) {
+            ctx.font = "500 28px Inter, sans-serif";
+            ctx.fillStyle = "#b8c7dd";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("➕ add players", cx, cy - 20);
+            ctx.font = "18px Inter";
+            ctx.fillText("using the form", cx, cy + 25);
+            return;
+          }
+
+          const angleStep = (Math.PI * 2) / count;
+
+          for (let i = 0; i < count; i++) {
+            const start = i * angleStep + spinAngle;
+            const end = start + angleStep;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, radius, start, end);
+            ctx.closePath();
+            ctx.fillStyle = i % 2 === 0 ? "#f2f5f9" : "#e6ecf3";
+            ctx.fill();
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, radius, start, end);
+            ctx.lineTo(cx, cy);
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(start + angleStep / 2);
+            ctx.textAlign = "right";
+            ctx.textBaseline = "middle";
+            ctx.font = "500 22px Inter, sans-serif";
+            ctx.fillStyle = "#1f2f3f";
+            ctx.fillText(players[i].name, radius - 20, 0);
+            ctx.restore();
+          }
+
+          // center dot
+          ctx.beginPath();
+          ctx.arc(cx, cy, 22, 0, 2 * Math.PI);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.strokeStyle = "#d0d9e3";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // arrow
+          ctx.beginPath();
+          ctx.moveTo(cx + radius + 22, cy - 16);
+          ctx.lineTo(cx + radius + 48, cy);
+          ctx.lineTo(cx + radius + 22, cy + 16);
+          ctx.closePath();
+          ctx.fillStyle = "#3a4f64";
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = "#a0b2c4";
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+
+        // ---------- spin ----------
+        function spin() {
+          if (isSpinning) return;
+          if (players.length === 0) {
+            alert("add players first");
+            return;
+          }
+          spinVelocity = 20 + Math.random() * 24;
+          isSpinning = true;
+          spinBtn.disabled = true;
+          canvas.classList.add("spinning");
+
+          function loop() {
+            spinVelocity *= 0.97;
+            spinAngle += spinVelocity;
+            if (spinVelocity < 0.15) {
+              spinVelocity = 0;
+              isSpinning = false;
+              spinBtn.disabled = false;
+              canvas.classList.remove("spinning");
+              drawWheel();
+              updateCurrent();
+              // show overlay with team selection
+              const selected = getSelected();
+              if (selected) showOverlay(selected);
+              return;
+            }
+            drawWheel();
+            spinFrame = requestAnimationFrame(loop);
+          }
+          spinFrame = requestAnimationFrame(loop);
+        }
+
+        // ---------- render player list ----------
+        function renderList() {
+          playerList.innerHTML = "";
+          if (players.length === 0) {
+            const li = document.createElement("li");
+            li.className = "empty-msg";
+            li.innerText = "✨ no players";
+            playerList.appendChild(li);
+          } else {
+            players.forEach((p) => {
+              const li = document.createElement("li");
+              li.innerHTML = `${p.name} · ${p.price} <span class="spec-badge">${p.specialty}</span>`;
+              playerList.appendChild(li);
+            });
+          }
+          countSpan.innerText = `players: ${players.length}`;
+        }
+
+        // ---------- render team tables ----------
+        function renderTeams() {
+          const renderTeam = (container, teamArray) => {
+            container.innerHTML = "";
+            if (teamArray.length === 0) {
+              const li = document.createElement("li");
+              li.className = "empty-team";
+              li.innerText = "empty";
+              container.appendChild(li);
+            } else {
+              teamArray.forEach((m) => {
+                const li = document.createElement("li");
+                li.innerHTML = `<img class="member-photo-thumb" src="${m.photo}" alt=""> ${m.name} · <strong>${m.soldPrice}</strong> <span class="spec-badge">${m.specialty}</span>`;
+                container.appendChild(li);
+              });
+            }
+          };
+          renderTeam(teamAList, teamA);
+          renderTeam(teamBList, teamB);
+          renderTeam(teamCList, teamC);
+          updateBudgetDisplays();
+        }
+
+        // ---------- update budget displays ----------
+        function updateBudgetDisplays() {
+          const calcRemaining = (total, teamArray) => {
+            const spent = teamArray.reduce((sum, p) => sum + (parseFloat(p.soldPrice.replace(/[^0-9.]/g, '')) || 0), 0);
+            return total - spent;
+          };
+
+          const remaining = calcRemaining(teamABudgetTotal, teamA);
+          teamARemaining.innerText = `₹${remaining.toFixed(0)}`;
+          teamARemaining.style.color = remaining < 0 ? '#e74c3c' : '#27ae60';
+
+          const remainingB = calcRemaining(teamBBudgetTotal, teamB);
+          teamBRemaining.innerText = `₹${remainingB.toFixed(0)}`;
+          teamBRemaining.style.color = remainingB < 0 ? '#e74c3c' : '#27ae60';
+
+          const remainingC = calcRemaining(teamCBudgetTotal, teamC);
+          teamCRemaining.innerText = `₹${remainingC.toFixed(0)}`;
+          teamCRemaining.style.color = remainingC < 0 ? '#e74c3c' : '#27ae60';
+        }
+
+        // ---------- add player with upload ----------
+        function addPlayer() {
+          const name = nameInput.value.trim();
+          const spec = specInput.value.trim();
+          const price = priceInput.value.trim();
+          if (!name || !spec || !price) {
+            alert("enter name, specialty & base price");
+            return;
+          }
+
+          const file = upload.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              players.push({ name, specialty: spec, price, photo: e.target.result });
+              nameInput.value = "";
+              specInput.value = "";
+              priceInput.value = "";
+              upload.value = "";
+              imagePreview.style.display = "none";
+              previewImg.src = "";
+              renderList();
+              drawWheel();
+              if (players.length === 1) updateCurrent();
+              saveData();
+            };
+            reader.readAsDataURL(file);
+          } else {
+            const fallback = [
+              "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop",
+              "https://images.unsplash.com/photo-1494790108777-223d9e8a1a7e?w=200&h=200&fit=crop",
+              "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop",
+            ];
+            players.push({
+              name,
+              specialty: spec,
+              price,
+              photo: fallback[Math.floor(Math.random() * fallback.length)],
+            });
+            nameInput.value = "";
+            specInput.value = "";
+            priceInput.value = "";
+            imagePreview.style.display = "none";
+            previewImg.src = "";
+            renderList();
+            drawWheel();
+            if (players.length === 1) updateCurrent();
+            saveData();
+          }
+        }
+
+        // ---------- show overlay ----------
+        function showOverlay(player) {
+          selectedPlayer = player;
+          overlayImg.src = player.photo;
+          overlayName.innerText = player.name;
+          overlaySpec.innerText = player.specialty;
+          overlayPrice.innerText = player.price;
+          overlay.classList.add("show");
+        }
+
+        // ---------- show assignment overlay ----------
+        function showAssignmentOverlay() {
+          if (!selectedPlayer) return;
+          overlay.classList.remove("show");
+          soldPriceInput.value = selectedPlayer.price;
+          selectedTeamLetter = null;
+          document.querySelectorAll('.team-select-btn').forEach(btn => btn.classList.remove('selected'));
+          assignOverlay.classList.add("show");
+        }
+
+        // ---------- assign selected to a team ----------
+        function assignToTeam() {
+          if (!selectedPlayer || !selectedTeamLetter) {
+            alert("Please select a team");
+            return;
+          }
+
+          const soldPrice = soldPriceInput.value.trim();
+          if (!soldPrice) {
+            alert("Please enter sold price");
+            return;
+          }
+
+          // remove from players
+          const index = players.findIndex(
+            (x) => x.name === selectedPlayer.name && x.specialty === selectedPlayer.specialty && x.price === selectedPlayer.price,
+          );
+          if (index !== -1) players.splice(index, 1);
+
+          // create player object with sold price
+          const playerWithSoldPrice = {
+            ...selectedPlayer,
+            soldPrice: soldPrice
+          };
+
+          // add to team
+          if (selectedTeamLetter === "A") teamA.push(playerWithSoldPrice);
+          else if (selectedTeamLetter === "B") teamB.push(playerWithSoldPrice);
+          else if (selectedTeamLetter === "C") teamC.push(playerWithSoldPrice);
+
+          // hide overlays
+          assignOverlay.classList.remove("show");
+          overlay.classList.remove("show");
+
+          // reset
+          selectedPlayer = null;
+          selectedTeamLetter = null;
+
+          // update UI
+          renderList();
+          renderTeams();
+          drawWheel();
+          updateCurrent();
+          saveData();
+        }
+
+        // ---------- reset all ----------
+        function resetAll() {
+          const confirmed = confirm("⚠️ WARNING: This will delete ALL players and teams!\n\nMake sure you have downloaded a backup first.\n\nAre you absolutely sure you want to reset everything?");
+          if (!confirmed) return;
+          
+          if (spinFrame) cancelAnimationFrame(spinFrame);
+          isSpinning = false;
+          spinBtn.disabled = false;
+          canvas.classList.remove("spinning");
+          spinAngle = 0;
+          players = [
+          ];
+          teamA = [];
+          teamB = [];
+          teamC = [];
+          teamABudgetTotal = 0;
+          teamBBudgetTotal = 0;
+          teamCBudgetTotal = 0;
+          teamABudgetInput.value = "";
+          teamBBudgetInput.value = "";
+          teamCBudgetInput.value = "";
+          renderList();
+          renderTeams();
+          drawWheel();
+          updateCurrent();
+          overlay.classList.remove("show");
+          localStorage.removeItem('pickerWheelData');
+        }
+
+        // ---------- download backup ----------
+        function downloadBackup() {
+          const data = {
+            players: players,
+            teamA: teamA,
+            teamB: teamB,
+            teamC: teamC,
+            teamABudgetTotal: teamABudgetTotal,
+            teamBBudgetTotal: teamBBudgetTotal,
+            teamCBudgetTotal: teamCBudgetTotal,
+            teamAName: teamAName.value,
+            teamBName: teamBName.value,
+            teamCName: teamCName.value,
+            timestamp: new Date().toISOString()
+          };
+          
+          const jsonString = JSON.stringify(data, null, 2);
+          const blob = new Blob([jsonString], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          const timestamp = new Date().toISOString().replace(/[:.]/g, '-').substring(0, 19);
+          link.href = url;
+          link.download = `picker-wheel-backup-${timestamp}.json`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          
+          alert('✅ Backup downloaded successfully!\n\nFile: ' + link.download);
+        }
+
+        // ---------- download team as Excel/CSV ----------
+        function downloadTeamExcel(teamName, teamArray, budgetTotal) {
+          if (teamArray.length === 0) {
+            alert('No players in ' + teamName + ' yet!');
+            return;
+          }
+
+          // Calculate total spent and remaining
+          const totalSpent = teamArray.reduce((sum, p) => sum + (parseFloat(p.soldPrice.replace(/[^0-9.]/g, '')) || 0), 0);
+          const remaining = budgetTotal - totalSpent;
+
+          // Create CSV content
+          let csvContent = 'Player Name,Specialty,Base Price,Sold Price\n';
+          
+          teamArray.forEach(player => {
+            const name = player.name.replace(/,/g, ';'); // Replace commas to avoid CSV issues
+            const specialty = player.specialty.replace(/,/g, ';');
+            const basePrice = player.price.replace(/,/g, '');
+            const soldPrice = player.soldPrice.replace(/,/g, '');
+            csvContent += `${name},${specialty},${basePrice},${soldPrice}\n`;
+          });
+
+          // Add summary rows
+          csvContent += '\n';
+          csvContent += `Total Budget,,₹${budgetTotal}\n`;
+          csvContent += `Total Spent,,₹${totalSpent.toFixed(0)}\n`;
+          csvContent += `Remaining,,₹${remaining.toFixed(0)}\n`;
+          csvContent += `Total Players,,${teamArray.length}\n`;
+
+          // Create blob and download
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          const timestamp = new Date().toISOString().replace(/[:.]/g, '-').substring(0, 19);
+          link.href = url;
+          link.download = `${teamName.replace(/\s+/g, '-')}-${timestamp}.csv`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }
+
+        // ---------- restore from backup ----------
+        function restoreBackup(file) {
+          if (!file) return;
+          
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            try {
+              const data = JSON.parse(e.target.result);
+              
+              // Validate data structure
+              if (!data.players || !Array.isArray(data.players)) {
+                alert('❌ Invalid backup file format!');
+                return;
+              }
+              
+              // Check if teams already have players
+              const hasExistingTeams = teamA.length > 0 || teamB.length > 0 || teamC.length > 0;
+              
+              let restoreType = 'full';
+              if (hasExistingTeams) {
+                // Ask user what type of restore they want
+                const choice = confirm(
+                  `📂 Restore file: ${data.timestamp || 'unknown date'}\n\n` +
+                  `⚠️ You already have ${teamA.length + teamB.length + teamC.length} players assigned to teams!\n\n` +
+                  `Choose restore type:\n\n` +
+                  `• Click "OK" for NEW ROUND (keeps teams, only adds new wheel players)\n` +
+                  `• Click "Cancel" for FULL RESTORE (replaces everything - teams will be reset)\n\n` +
+                  `What do you want?`
+                );
+                
+                if (choice) {
+                  // New round - only replace wheel players
+                  restoreType = 'newRound';
+                } else {
+                  // Full restore - ask for confirmation
+                  const confirmFull = confirm(
+                    `⚠️ FULL RESTORE WARNING!\n\n` +
+                    `This will DELETE all existing teams and replace everything!\n\n` +
+                    `Are you absolutely sure?`
+                  );
+                  if (!confirmFull) return;
+                  restoreType = 'full';
+                }
+              }
+              
+              if (restoreType === 'newRound') {
+                // Only replace wheel players, keep teams intact
+                players = data.players || [];
+                
+                // Update UI
+                renderList();
+                drawWheel();
+                updateCurrent();
+                saveData();
+                
+                alert(`✅ New round added!\n\nNew players in wheel: ${players.length}\nTeam A: ${teamA.length}\nTeam B: ${teamB.length}\nTeam C: ${teamC.length}`);
+              } else {
+                // Full restore - replace everything
+                players = data.players || [];
+                teamA = data.teamA || [];
+                teamB = data.teamB || [];
+                teamC = data.teamC || [];
+                teamABudgetTotal = data.teamABudgetTotal || 0;
+                teamBBudgetTotal = data.teamBBudgetTotal || 0;
+                teamCBudgetTotal = data.teamCBudgetTotal || 0;
+                
+                // Update team names
+                if (data.teamAName) teamAName.value = data.teamAName;
+                if (data.teamBName) teamBName.value = data.teamBName;
+                if (data.teamCName) teamCName.value = data.teamCName;
+                
+                // Update budget inputs
+                teamABudgetInput.value = teamABudgetTotal > 0 ? `₹${teamABudgetTotal}` : "";
+                teamBBudgetInput.value = teamBBudgetTotal > 0 ? `₹${teamBBudgetTotal}` : "";
+                teamCBudgetInput.value = teamCBudgetTotal > 0 ? `₹${teamCBudgetTotal}` : "";
+                
+                // Update UI
+                renderList();
+                renderTeams();
+                drawWheel();
+                updateCurrent();
+                saveData();
+                
+                alert('✅ Full backup restored!\n\nPlayers: ' + players.length + '\nTeam A: ' + teamA.length + '\nTeam B: ' + teamB.length + '\nTeam C: ' + teamC.length);
+              }
+            } catch (error) {
+              alert('❌ Error reading backup file!\n\n' + error.message);
+              console.error('Restore error:', error);
+            }
+          };
+          reader.readAsText(file);
+        }
+
+        // ---------- event listeners ----------
+        spinBtn.addEventListener("click", spin);
+        addBtn.addEventListener("click", addPlayer);
+        resetBtn.addEventListener("click", resetAll);
+        
+        // backup and restore
+        backupBtn.addEventListener("click", downloadBackup);
+        restoreInput.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            restoreBackup(file);
+            e.target.value = ''; // Reset input so same file can be selected again
+          }
+        });
+
+        // team Excel downloads
+        document.getElementById('downloadTeamA').addEventListener('click', () => {
+          downloadTeamExcel(teamAName.value, teamA, teamABudgetTotal);
+        });
+        document.getElementById('downloadTeamB').addEventListener('click', () => {
+          downloadTeamExcel(teamBName.value, teamB, teamBBudgetTotal);
+        });
+        document.getElementById('downloadTeamC').addEventListener('click', () => {
+          downloadTeamExcel(teamCName.value, teamC, teamCBudgetTotal);
+        });
+
+        // assign button
+        assignBtn.addEventListener("click", showAssignmentOverlay);
+
+        // close overlay button
+        document.getElementById('overlayCloseBtn').addEventListener('click', () => {
+          overlay.classList.remove('show');
+          selectedPlayer = null;
+        });
+
+        // team selection buttons
+        selectTeamA.addEventListener("click", function() {
+          selectedTeamLetter = "A";
+          document.querySelectorAll('.team-select-btn').forEach(btn => btn.classList.remove('selected'));
+          this.classList.add('selected');
+        });
+        selectTeamB.addEventListener("click", function() {
+          selectedTeamLetter = "B";
+          document.querySelectorAll('.team-select-btn').forEach(btn => btn.classList.remove('selected'));
+          this.classList.add('selected');
+        });
+        selectTeamC.addEventListener("click", function() {
+          selectedTeamLetter = "C";
+          document.querySelectorAll('.team-select-btn').forEach(btn => btn.classList.remove('selected'));
+          this.classList.add('selected');
+        });
+
+        // confirm assignment
+        confirmAssignBtn.addEventListener("click", assignToTeam);
+        cancelAssignBtn.addEventListener("click", () => {
+          assignOverlay.classList.remove("show");
+          overlay.classList.add("show");
+        });
+
+        // budget inputs
+        teamABudgetInput.addEventListener("change", (e) => {
+          teamABudgetTotal = parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0;
+          updateBudgetDisplays();
+          saveData();
+        });
+        teamBBudgetInput.addEventListener("change", (e) => {
+          teamBBudgetTotal = parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0;
+          updateBudgetDisplays();
+          saveData();
+        });
+        teamCBudgetInput.addEventListener("change", (e) => {
+          teamCBudgetTotal = parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0;
+          updateBudgetDisplays();
+          saveData();
+        });
+
+        // team name inputs
+        teamAName.addEventListener("change", saveData);
+        teamBName.addEventListener("change", saveData);
+        teamCName.addEventListener("change", saveData);
+
+        // image upload preview
+        upload.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+              previewImg.src = event.target.result;
+              imagePreview.style.display = "flex";
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+
+        // remove preview
+        removePreview.addEventListener("click", () => {
+          upload.value = "";
+          imagePreview.style.display = "none";
+          previewImg.src = "";
+        });
+
+        // click on wheel to preview player
+        canvas.addEventListener("click", (e) => {
+          if (isSpinning || players.length === 0) return;
+          
+          const rect = canvas.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          
+          const cx = canvas.width / 2;
+          const cy = canvas.height / 2;
+          const radius = Math.min(canvas.width, canvas.height) * 0.4;
+          
+          // Check if click is within wheel
+          const dx = x - cx;
+          const dy = y - cy;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          
+          if (distance > radius || distance < 22) return; // Outside wheel or on center dot
+          
+          // Calculate angle of click
+          let clickAngle = Math.atan2(dy, dx);
+          
+          // Normalize to 0-2π
+          clickAngle = (clickAngle + 2 * Math.PI) % (2 * Math.PI);
+          
+          // Calculate which segment was clicked
+          const count = players.length;
+          const angleStep = (Math.PI * 2) / count;
+          
+          for (let i = 0; i < count; i++) {
+            const segmentStart = (i * angleStep + spinAngle) % (2 * Math.PI);
+            let segmentEnd = (segmentStart + angleStep) % (2 * Math.PI);
+            
+            let isInSegment = false;
+            if (segmentStart <= segmentEnd) {
+              isInSegment = clickAngle >= segmentStart && clickAngle < segmentEnd;
+            } else {
+              isInSegment = clickAngle >= segmentStart || clickAngle < segmentEnd;
+            }
+            
+            if (isInSegment) {
+              showOverlay(players[i]);
+              break;
+            }
+          }
+        });
+
+        nameInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter") addPlayer();
+        });
+        specInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter") addPlayer();
+        });
+        priceInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter") addPlayer();
+        });
+
+        // init
+        loadData();
+        renderList();
+        renderTeams();
+        drawWheel();
+        updateCurrent();
+        
+        // Auto-backup every 10 minutes
+        setInterval(() => {
+          if (players.length > 0 || teamA.length > 0 || teamB.length > 0 || teamC.length > 0) {
+            console.log('Auto-backup: Data saved to localStorage');
+            saveData();
+            
+            // Optional: Show a subtle notification
+            const hasData = players.length + teamA.length + teamB.length + teamC.length;
+            if (hasData >= 5) {
+              console.log(`💾 Auto-backup reminder: ${hasData} total entries. Consider downloading a backup!`);
+            }
+          }
+        }, 10 * 60 * 1000); // 10 minutes
+        
+        // Warning before leaving page with unsaved changes
+        window.addEventListener('beforeunload', (e) => {
+          const totalEntries = players.length + teamA.length + teamB.length + teamC.length;
+          if (totalEntries > 0) {
+            e.preventDefault();
+            e.returnValue = 'You have unsaved auction data. Make sure you have downloaded a backup!';
+            return e.returnValue;
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
